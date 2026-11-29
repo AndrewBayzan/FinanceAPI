@@ -6,3 +6,9 @@ class EmailAlreadyExistsError(Exception):
 
 class InvalidEmailOrPassword(Exception):
     pass
+
+class UserNotFound(Exception):
+    pass
+
+class AccountNotFound(Exception):
+    pass

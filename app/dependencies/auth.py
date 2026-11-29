@@ -16,7 +16,7 @@ def get_current_user(access_token: str | None = Cookie(default=None), db: Sessio
         payload = decode_access_token(access_token)
         user_id = int(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, ValueError):
-        raise HTTPException(status_code=401, detail="Invalid aaccess token")
+        raise HTTPException(status_code=401, detail="Invalid access token")
     
     user = db.scalar(select(User).where(User.id == user_id))
 
