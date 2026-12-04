@@ -9,7 +9,7 @@ from app.exceptions.token import InvalidRefreshToken
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-@router.post("/", response_model=AuthResponse)
+@router.post("/login", response_model=AuthResponse)
 def login(user_data:UserLogin, response: Response, db: Session = Depends(get_db)):
     try:
         user = auth_user(db, user_data.email, user_data.password.get_secret_value())

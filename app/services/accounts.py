@@ -6,7 +6,7 @@ from app.models.accounts import Account
 from app.models.transactions import Transaction
 from app.exceptions.account import AccountNotFound
 from app.schemas.account import AccountCreate, AccountUpdate
-
+from app.enums.transaction import TransactionType
 
 def get_account_balances(
         db: Session,
@@ -17,7 +17,7 @@ def get_account_balances(
     income = func.coalesce(
         func.sum(
             case(
-                (Transaction.type == "INCOME", Transaction.amount),
+                (Transaction.type == TransactionType.INCOME, Transaction.amount),
                 else_=0
             )
         ), 0
@@ -26,7 +26,7 @@ def get_account_balances(
     expense = func.coalesce(
         func.sum(
             case(
-                (Transaction.type == "EXPENSE", Transaction.amount),
+                (Transaction.type == TransactionType.EXPENSE, Transaction.amount),
                 else_=0
             )
         ), 0
