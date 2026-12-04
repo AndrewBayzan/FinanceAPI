@@ -16,5 +16,13 @@ class AccountResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 class AccountUpdate(BaseModel):
-    name: str | None = None
-    initial_balance: Decimal | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=30)
+    initial_balance: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+
+class AccountBalanceResponse(BaseModel):
+    id: int
+    name: str
+    initial_balance: Decimal
+    income: Decimal
+    expense: Decimal
+    balance: Decimal

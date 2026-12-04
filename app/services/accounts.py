@@ -4,7 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.accounts import Account
 from app.models.transactions import Transaction
-from app.exceptions.user import AccountNotFound
+from app.exceptions.account import AccountNotFound
 from app.schemas.account import AccountCreate, AccountUpdate
 
 
@@ -115,6 +115,8 @@ def update_account(db: Session, user_id: int, account_id: int, userdata: Account
 
 def delete_account(db: Session, user_id: int, account_id: int):
     account = db.scalars(select(Account).where(Account.user_id == user_id, Account.id == account_id)).one_or_none()
+    if not account:
+        raise AccountNotFound
     try:
         db.delete(account)
         db.commit()
