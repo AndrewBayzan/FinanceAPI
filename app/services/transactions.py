@@ -35,7 +35,7 @@ def get_transaction(db: Session, user_id: int, account_id: int, transaction_id: 
         Transaction.user_id == user_id,
         Transaction.account_id == account_id,
         Transaction.id == transaction_id
-    )).one_or_none
+    )).one_or_none()
 
     if not transaction:
         raise TransactionNotFound
