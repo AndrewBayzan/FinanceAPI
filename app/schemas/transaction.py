@@ -20,6 +20,7 @@ class TransactionUpdate(BaseModel):
 
 class TransactionResponse(BaseModel):
     id: int
+    account_id: int
     category_id: int
     type: TransactionType
     amount: Decimal
