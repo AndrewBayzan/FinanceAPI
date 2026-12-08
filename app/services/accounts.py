@@ -4,6 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.models.accounts import Account
 from app.models.transactions import Transaction
+from app.models.categories import Category
 from app.exceptions.account import AccountNotFound
 from app.schemas.account import AccountCreate, AccountUpdate
 from app.enums.transaction import TransactionType
@@ -32,12 +33,44 @@ def get_account_balances(
         ), 0
     ).label("expense")
 
+    incoming = func.coalesce(
+        func.sum(
+            case(
+                (
+                    (Category.name == "Income transfer") &
+                    (Category.user_id.is_(None)) &
+                    (Transaction.type == TransactionType.INCOME),
+                    
+                    Transaction.amount
+            ),
+                else_=0
+            )
+        ), 0
+    ).label("incoming")
+
+    outgoing = func.coalesce(
+        func.sum(
+            case(
+                (
+                    (Category.name == "Outgoing transfer") &
+                    (Category.user_id.is_(None)) &
+                    (Transaction.type == TransactionType.EXPENSE),
+                    
+                    Transaction.amount
+            ),
+                else_=0
+            )
+        ), 0
+    ).label("outgoing")
+
     balance = (select(
         Account.id,
         Account.name,
         Account.initial_balance,
         income,
         expense,
+        incoming,
+        outgoing,
         (Account.initial_balance + income - expense).label("balance")
         )
         .where(
@@ -46,6 +79,7 @@ def get_account_balances(
         .outerjoin(
             Transaction, Account.id == Transaction.account_id
         )
+        .outerjoin(Category, Transaction.category_id == Category.id)
         .group_by(
             Account.id,
             Account.name,
@@ -62,6 +96,8 @@ def get_account_balances(
             "initial_balance": row["initial_balance"],
             "income" : row["income"],
             "expense": row["expense"],
+            "incoming": row["incoming"],
+            "outgoing": row["outgoing"],
             "balance": row["balance"]
         }
         for row in balances

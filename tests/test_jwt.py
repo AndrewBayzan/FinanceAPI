@@ -57,4 +57,3 @@ def test_token_without_sub():
 
     with pytest.raises(KeyError):
         decoded_token["sub"]
-

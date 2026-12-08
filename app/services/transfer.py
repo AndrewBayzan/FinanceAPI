@@ -11,7 +11,7 @@ from app.enums.transfer import CommissionSource
 from app.enums.transaction import TransactionType
 from app.exceptions.transfer import TransferNotFound, SourceAccountNotFound, DestinationAccountNotFound, InvalidCommissionError, InvalidTransferError
 from app.exceptions.account import AccountNotFound
-from app.exceptions.category import CommissionCategoryNotFound
+from app.exceptions.category import CommissionCategoryNotFound, CategoryNotFound
 from app.services.transactions import create_transaction
 
 def create_transfer(
@@ -29,7 +29,7 @@ def create_transfer(
     if not destination_account:
         raise DestinationAccountNotFound
 
-    if source_account == destination_account:
+    if userdata.source_account_id == userdata.destination_account_id:
         raise InvalidTransferError
 
     if userdata.commission > 0 and userdata.commission_source is None:
@@ -66,11 +66,35 @@ def create_transfer(
                 amount=userdata.commission,
                 description="Transfer commission"
             )
-            transaction = create_transaction(db, user_id, account_id, transaction_data, transfer_id=transfer.id)
+            commission_transaction = create_transaction(db, user_id, account_id, transaction_data, transfer_id=transfer.id)
+        
+        category = db.scalars(select(Category).where(Category.user_id.is_(None), Category.name == "Income transfer", Category.type == TransactionType.INCOME)).one_or_none()
+        if not category:
+            raise CategoryNotFound
+        
+        destination_transaction_data = TransactionCreate(
+                type=TransactionType.INCOME,
+                category_id=category.id,
+                amount=userdata.transfer_amount,
+                description="Incoming Transfer"
+        )
+        create_transaction(db, user_id, userdata.destination_account_id, destination_transaction_data, transfer_id=transfer.id)
+
+        category = db.scalars(select(Category).where(Category.user_id.is_(None), Category.name == "Outgoing transfer", Category.type == TransactionType.EXPENSE)).one_or_none()
+        if not category:
+            raise CategoryNotFound
+        source_transaction_data = TransactionCreate(
+                type=TransactionType.EXPENSE,
+                category_id=category.id,
+                amount=userdata.transfer_amount,
+                description="Outgoing Transfer"
+        )
+        create_transaction(db, user_id, userdata.source_account_id, source_transaction_data, transfer_id=transfer.id)
+
 
         db.commit()
         db.refresh(transfer)
-    except SQLAlchemyError:
+    except Exception:
         db.rollback()
         raise
 
