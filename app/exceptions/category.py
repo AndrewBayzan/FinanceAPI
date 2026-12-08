@@ -1,0 +1,2 @@
+class CommissionCategoryNotFound(Exception):
+    pass

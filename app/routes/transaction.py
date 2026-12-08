@@ -11,7 +11,7 @@ from app.schemas.transaction import TransactionCreate, TransactionUpdate, Transa
 from app.services.transactions import (
     get_transactions,
     get_transaction,
-    create_transaction,
+    create_transaction_service,
     update_transaction,
     delete_transaction
 )
@@ -63,7 +63,7 @@ def transaction_create(
     current_user: User = Depends(get_current_user)
     ):
   
-    return create_transaction(db, current_user.id, account_id, userdata)
+    return create_transaction_service(db, current_user.id, account_id, userdata)
   
 
 @router.patch(

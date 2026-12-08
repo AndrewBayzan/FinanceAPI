@@ -4,11 +4,15 @@ from sqlalchemy.orm import Session
 
 from app.models.transfers import Transfer
 from app.models.accounts import Account
+from app.models.categories import Category
 from app.schemas.transfer import TransferCreate, TransferUpdate
+from app.schemas.transaction import TransactionCreate
 from app.enums.transfer import CommissionSource
+from app.enums.transaction import TransactionType
 from app.exceptions.transfer import TransferNotFound, SourceAccountNotFound, DestinationAccountNotFound, InvalidCommissionError, InvalidTransferError
 from app.exceptions.account import AccountNotFound
-
+from app.exceptions.category import CommissionCategoryNotFound
+from app.services.transactions import create_transaction
 
 def create_transfer(
         db: Session,
@@ -45,6 +49,25 @@ def create_transfer(
     )
     try:
         db.add(transfer)
+        db.flush()
+
+        if userdata.commission > 0:
+            if transfer.commission_source == CommissionSource.SOURCE:
+                account_id = transfer.source_account_id
+            else:
+                account_id = transfer.destination_account_id
+            category = db.scalars(select(Category).where(Category.user_id.is_(None), Category.name == "Commission", Category.type == TransactionType.EXPENSE)).one_or_none()
+            if not category:
+                raise CommissionCategoryNotFound
+            
+            transaction_data = TransactionCreate(
+                type=TransactionType.EXPENSE,
+                category_id=category.id,
+                amount=userdata.commission,
+                description="Transfer commission"
+            )
+            transaction = create_transaction(db, user_id, account_id, transaction_data, transfer_id=transfer.id)
+
         db.commit()
         db.refresh(transfer)
     except SQLAlchemyError:

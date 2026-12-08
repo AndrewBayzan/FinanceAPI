@@ -3,20 +3,38 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.models.transactions import Transaction
+from app.models.accounts import Account
 from app.schemas.transaction import TransactionCreate, TransactionUpdate
 from app.exceptions.transaction import TransactionNotFound
+from app.exceptions.account import AccountNotFound
 
-def create_transaction(db: Session, user_id: int, account_id: int, userdata: TransactionCreate):
+def create_transaction(db: Session, user_id: int, account_id: int, userdata: TransactionCreate, transfer_id: int | None = None):
     transaction = Transaction(
         user_id=user_id,
         account_id=account_id,
         type=userdata.type,
         category_id=userdata.category_id,
         amount=userdata.amount,
-        description=userdata.description
+        description=userdata.description,
+        transfer_id=transfer_id
     )
+    db.add(transaction)
+
+    return transaction
+
+def create_transaction_service(db: Session, user_id: int, account_id: int, userdata: TransactionCreate):
+    account = db.scalars(
+        select(Account).where(
+            Account.id == account_id,
+            Account.user_id == user_id
+        )
+    ).one_or_none()
+
+    if not account:
+        raise AccountNotFound
+    transaction = create_transaction(db, user_id, account_id, userdata)
+
     try:
-        db.add(transaction)
         db.commit()
         db.refresh(transaction)
     except SQLAlchemyError:
