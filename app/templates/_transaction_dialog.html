@@ -1,0 +1,45 @@
+<dialog class="action-dialog" id="transaction-dialog" aria-labelledby="transaction-dialog-title">
+    <div class="dialog-heading">
+        <div>
+            <span class="section-kicker">ОПЕРАЦИЯ ПО СЧЁТУ</span>
+            <h2 id="transaction-dialog-title">Новая транзакция</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+    </div>
+    <form class="action-form" data-transaction-form>
+        <label>
+            Счёт
+            <select name="account_id" required>
+                {% for item in accounts %}
+                <option value="{{ item.account.id }}">{{ item.account.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Тип операции
+            <select name="type" data-transaction-type required>
+                <option value="expense">Расход</option>
+                <option value="income">Доход</option>
+            </select>
+        </label>
+        <label>
+            Категория
+            <select name="category_id" data-transaction-category required>
+                <option value="">Выберите категорию</option>
+                {% for category in transaction_categories %}
+                <option value="{{ category.id }}" data-type="{{ category.type }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            Сумма
+            <input name="amount" type="text" inputmode="decimal" data-finance-amount data-min-value="0.01" placeholder="0,00" required>
+        </label>
+        <label>
+            Описание
+            <input name="description" type="text" maxlength="100" placeholder="Например, продукты">
+        </label>
+        <p class="dialog-message" role="alert" aria-live="polite"></p>
+        <button class="button" type="submit">Создать транзакцию <span aria-hidden="true">→</span></button>
+    </form>
+</dialog>

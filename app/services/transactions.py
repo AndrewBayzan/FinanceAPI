@@ -5,8 +5,16 @@ from sqlalchemy.orm import Session
 from app.models.transactions import Transaction
 from app.models.accounts import Account
 from app.schemas.transaction import TransactionCreate, TransactionUpdate
-from app.exceptions.transaction import TransactionNotFound
+from app.exceptions.transaction import (
+    TransactionNotFound,
+    TransferTransactionCategoryImmutable,
+    TransferTransactionCannotBeDeleted,
+)
 from app.exceptions.account import AccountNotFound
+
+def _is_transfer_transaction(transaction: Transaction) -> bool:
+    return transaction.transfer_id is not None
+
 
 def create_transaction(db: Session, user_id: int, account_id: int, userdata: TransactionCreate, transfer_id: int | None = None):
     transaction = Transaction(
@@ -65,6 +73,12 @@ def update_transaction(db: Session, user_id: int, account_id: int, transaction_i
     
     update_data = userdata.model_dump(exclude_unset=True)
 
+    if (
+        _is_transfer_transaction(transaction)
+        and update_data.get("category_id", transaction.category_id) != transaction.category_id
+    ):
+        raise TransferTransactionCategoryImmutable
+
     for key, value in update_data.items():
         setattr(transaction, key, value)
 
@@ -96,6 +110,9 @@ def delete_transaction(
 
     if not transaction:
         raise TransactionNotFound
+
+    if _is_transfer_transaction(transaction):
+        raise TransferTransactionCannotBeDeleted
 
     try:
         db.delete(transaction)

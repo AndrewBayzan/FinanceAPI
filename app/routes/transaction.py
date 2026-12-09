@@ -16,7 +16,11 @@ from app.services.transactions import (
     delete_transaction
 )
 
-from app.exceptions.transaction import TransactionNotFound
+from app.exceptions.transaction import (
+    TransactionNotFound,
+    TransferTransactionCategoryImmutable,
+    TransferTransactionCannotBeDeleted,
+)
 
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
@@ -84,6 +88,11 @@ def transaction_update(
             status_code=404,
             detail="Transaction not found"
         )
+    except TransferTransactionCategoryImmutable:
+        raise HTTPException(
+            status_code=400,
+            detail="Transfer transaction category cannot be changed"
+        )
 
 @router.delete(
     "/{transaction_id}",
@@ -101,4 +110,9 @@ def transaction_delete(
         raise HTTPException(
             status_code=404,
             detail="Transaction not found"
+        )
+    except TransferTransactionCannotBeDeleted:
+        raise HTTPException(
+            status_code=400,
+            detail="Delete the transfer instead of an individual transfer transaction"
         )

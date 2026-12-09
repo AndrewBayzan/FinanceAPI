@@ -6,3 +6,9 @@ class AccountNotFound(Exception):
 
 class CategoryNotFound(Exception):
     pass
+
+class TransferTransactionCategoryImmutable(Exception):
+    pass
+
+class TransferTransactionCannotBeDeleted(Exception):
+    pass

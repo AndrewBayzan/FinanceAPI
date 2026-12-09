@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from sqlalchemy import text
 
 from app.models.accounts import Account
+from app.models.transfers import Transfer
 from app.models.users import User
 
 
@@ -18,8 +21,72 @@ def test_accounts_page_shows_user_account_and_balance(authenticated_client, test
 
     assert response.status_code == 200
     assert test_account.name in response.text
+    assert "Общий баланс" in response.text
     assert "1,000.00 RUB" in response.text
     assert f"/dashboard/accounts/{test_account.id}" in response.text
+
+
+def test_accounts_page_has_transaction_and_transfer_actions(
+    authenticated_client,
+    db,
+    test_user,
+    test_account,
+):
+    second_account = Account(
+        user_id=test_user.id,
+        name="Savings",
+        initial_balance=Decimal("250.00"),
+    )
+    db.add(second_account)
+    db.commit()
+
+    response = authenticated_client.get("/dashboard/accounts")
+
+    assert response.status_code == 200
+    assert 'data-open-dialog="transaction-dialog"' in response.text
+    assert 'data-open-dialog="transfer-dialog"' in response.text
+    assert 'data-transaction-form' in response.text
+    assert 'data-transfer-form' in response.text
+    assert 'data-edit-account' in response.text
+    assert 'data-delete-account' in response.text
+    assert "Доходы" not in response.text
+    assert "Расходы" not in response.text
+    assert "Входящие переводы" not in response.text
+    assert "Исходящие переводы" not in response.text
+
+
+def test_accounts_page_shows_transfer_delete_control(
+    authenticated_client,
+    db,
+    test_user,
+    test_account,
+):
+    destination = Account(
+        user_id=test_user.id,
+        name="Savings",
+        initial_balance=Decimal("250.00"),
+    )
+    db.add(destination)
+    db.commit()
+    db.refresh(destination)
+
+    db.add(
+        Transfer(
+            user_id=test_user.id,
+            source_account_id=test_account.id,
+            destination_account_id=destination.id,
+            transfer_amount=Decimal("50.00"),
+            commission=Decimal("0.00"),
+        )
+    )
+    db.commit()
+
+    response = authenticated_client.get("/dashboard/accounts")
+
+    assert response.status_code == 200
+    assert "История переводов" in response.text
+    assert "Savings" in response.text
+    assert "data-delete-transfer" in response.text
 
 
 def test_account_page_shows_transactions(
@@ -55,6 +122,14 @@ def test_account_page_shows_transactions(
     assert "Транзакции" in response.text
     assert "Salary" in response.text
     assert "+10,000.00 RUB" in response.text
+    assert 'data-edit-transaction' in response.text
+    assert 'data-edit-account' in response.text
+    assert "Доходы" in response.text
+    assert "+10,000.00 RUB" in response.text
+    assert "−0.00 RUB" in response.text
+    assert "Расходы" in response.text
+    assert "Входящие переводы" in response.text
+    assert "Исходящие переводы" in response.text
 
 
 def test_account_page_does_not_expose_another_users_account(

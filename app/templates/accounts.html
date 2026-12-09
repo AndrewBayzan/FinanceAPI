@@ -10,9 +10,32 @@
             <h1>Мои счета</h1>
             <p>Все счета и актуальные балансы в одном месте.</p>
         </div>
-        <div class="total-balance">
-            <span>Общий баланс</span>
-            <strong>{{ "{:,.2f}".format(total_balance) }} ₽</strong>
+        <div class="page-heading-actions">
+            <div class="total-balance">
+                <span>Общий баланс</span>
+                <strong>{{ "{:,.2f}".format(total_balance) }} ₽</strong>
+            </div>
+            {% if accounts %}
+            <div class="account-actions" aria-label="Действия со счетами">
+                <button class="button button-small" type="button" data-open-dialog="transaction-dialog">
+                    Новая транзакция <span aria-hidden="true">+</span>
+                </button>
+                {% if accounts|length > 1 %}
+                <button class="button button-small button-secondary" type="button" data-open-dialog="transfer-dialog">
+                    Перевести <span aria-hidden="true">⇄</span>
+                </button>
+                {% else %}
+                <button class="button button-small button-secondary" type="button" disabled title="Для перевода нужно минимум два счёта">
+                    Перевести <span aria-hidden="true">⇄</span>
+                </button>
+                {% endif %}
+                {% if transfers %}
+                <button class="button button-small button-secondary" type="button" data-open-dialog="transfers-dialog">
+                    История переводов
+                </button>
+                {% endif %}
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -25,16 +48,30 @@
     {% else %}
     <div class="accounts-grid">
         {% for item in accounts %}
-        <a class="account-card" href="/dashboard/accounts/{{ item.account.id }}">
-            <div class="account-card-top">
-                <span class="account-card-icon" aria-hidden="true">₽</span>
-                <span class="account-open" aria-hidden="true">↗</span>
-            </div>
-            <span class="account-card-label">СЧЁТ</span>
-            <h2>{{ item.account.name }}</h2>
-            <strong class="account-card-balance">{{ "{:,.2f}".format(item.balance) }} {{ item.account.currency }}</strong>
-            <span class="account-card-footer">Начальный баланс: {{ "{:,.2f}".format(item.account.initial_balance) }} {{ item.account.currency }}</span>
-        </a>
+        <article class="account-card">
+            <a class="account-card-link" href="/dashboard/accounts/{{ item.account.id }}">
+                <div class="account-card-top">
+                    <span class="account-card-icon" aria-hidden="true">₽</span>
+                    <span class="account-open" aria-hidden="true">↗</span>
+                </div>
+                <span class="account-card-label">СЧЁТ</span>
+                <h2>{{ item.account.name }}</h2>
+                <strong class="account-card-balance">{{ "{:,.2f}".format(item.balance) }} {{ item.account.currency }}</strong>
+            </a>
+            <button class="account-edit-button" type="button"
+                    data-edit-account
+                    data-account-id="{{ item.account.id }}"
+                    data-account-name="{{ item.account.name }}"
+                    data-account-initial-balance="{{ item.account.initial_balance }}">
+                Редактировать счёт
+            </button>
+            <button class="account-delete-button" type="button"
+                    data-delete-account
+                    data-account-id="{{ item.account.id }}"
+                    data-account-name="{{ item.account.name }}">
+                Удалить счёт
+            </button>
+        </article>
         {% endfor %}
     </div>
     {% endif %}
@@ -52,12 +89,99 @@
             </label>
             <label>
                 Начальный баланс
-                <input name="initial_balance" type="number" min="0" step="0.01" value="0.00" required>
+                <input name="initial_balance" type="text" inputmode="decimal" data-finance-amount data-min-value="0" value="0,00" required>
             </label>
             <button class="button button-small" type="submit">Создать счёт <span aria-hidden="true">→</span></button>
             <p class="account-form-message" role="alert" aria-live="polite"></p>
         </form>
     </details>
+
+    {% if accounts %}
+    {% include "_transaction_dialog.html" %}
+    {% include "_account_edit_dialog.html" %}
+
+    <dialog class="action-dialog transfer-history-dialog" id="transfers-dialog" aria-labelledby="transfers-dialog-title">
+        <div class="dialog-heading">
+            <div>
+                <span class="section-kicker">ПЕРЕВОДЫ МЕЖДУ СЧЕТАМИ</span>
+                <h2 id="transfers-dialog-title">История переводов</h2>
+            </div>
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </div>
+        {% if transfers %}
+        <div class="transfer-history-list">
+            {% for item in transfers %}
+            <article class="transfer-history-item">
+                <div>
+                    <strong>{{ item.source_name }} → {{ item.destination_name }}</strong>
+                    <span>{{ item.transfer.transfer_date.strftime("%d.%m.%Y") }}{% if item.transfer.commission %} · Комиссия {{ "{:,.2f}".format(item.transfer.commission) }} {{ item.source_currency }}{% endif %}</span>
+                </div>
+                <div class="transfer-history-actions">
+                    <strong>{{ "{:,.2f}".format(item.transfer.transfer_amount) }} {{ item.source_currency }}</strong>
+                    <button class="danger-action-button" type="button"
+                            data-delete-transfer
+                            data-transfer-id="{{ item.transfer.id }}"
+                            data-source-name="{{ item.source_name }}"
+                            data-destination-name="{{ item.destination_name }}">
+                        Удалить перевод
+                    </button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="transfer-history-empty">Переводов пока нет.</p>
+        {% endif %}
+    </dialog>
+    {% endif %}
+
+    {% if accounts|length > 1 %}
+    <dialog class="action-dialog" id="transfer-dialog" aria-labelledby="transfer-dialog-title">
+        <div class="dialog-heading">
+            <div>
+                <span class="section-kicker">МЕЖДУ СЧЕТАМИ</span>
+                <h2 id="transfer-dialog-title">Новый перевод</h2>
+            </div>
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </div>
+        <form class="action-form" data-transfer-form>
+            <label>
+                Со счёта
+                <select name="source_account_id" required>
+                    {% for item in accounts %}
+                    <option value="{{ item.account.id }}">{{ item.account.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                На счёт
+                <select name="destination_account_id" required>
+                    {% for item in accounts %}
+                    <option value="{{ item.account.id }}" {% if loop.index == 2 %}selected{% endif %}>{{ item.account.name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label>
+                Сумма перевода
+                <input name="transfer_amount" type="text" inputmode="decimal" data-finance-amount data-min-value="0.01" placeholder="0,00" required>
+            </label>
+            <label>
+                Комиссия (если есть)
+                <input name="commission" type="text" inputmode="decimal" data-finance-amount data-min-value="0" value="0,00" data-commission>
+            </label>
+            <label>
+                Счёт для списания комиссии
+                <select name="commission_source" data-commission-source>
+                    <option value="">Без комиссии</option>
+                    <option value="source">Счёт отправления</option>
+                    <option value="destination">Счёт получения</option>
+                </select>
+            </label>
+            <p class="dialog-message" role="alert" aria-live="polite"></p>
+            <button class="button" type="submit">Перевести <span aria-hidden="true">→</span></button>
+        </form>
+    </dialog>
+    {% endif %}
 </section>
 {% endblock %}
 

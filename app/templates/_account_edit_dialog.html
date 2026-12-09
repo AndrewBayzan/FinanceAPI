@@ -1,0 +1,21 @@
+<dialog class="action-dialog" id="account-edit-dialog" aria-labelledby="account-edit-title">
+    <div class="dialog-heading">
+        <div>
+            <span class="section-kicker">НАСТРОЙКИ СЧЁТА</span>
+            <h2 id="account-edit-title">Редактировать счёт</h2>
+        </div>
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+    </div>
+    <form class="action-form" data-account-edit-form>
+        <label>
+            Название счёта
+            <input name="name" type="text" minlength="1" maxlength="30" required>
+        </label>
+        <label>
+            Начальный баланс
+            <input name="initial_balance" type="text" inputmode="decimal" data-finance-amount data-min-value="0" required>
+        </label>
+        <p class="dialog-message" role="alert" aria-live="polite"></p>
+        <button class="button" type="submit">Сохранить изменения <span aria-hidden="true">→</span></button>
+    </form>
+</dialog>

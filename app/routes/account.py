@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.dependencies.database import get_db
 from app.dependencies.auth import get_current_user
 
 from app.models.users import User
+from app.exceptions.account import AccountNotFound
 
 from app.schemas.account import (
     AccountCreate,
@@ -88,4 +89,10 @@ def account_delete(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
     ):
-    delete_account(db, current_user.id, account_id)
+    try:
+        delete_account(db, current_user.id, account_id)
+    except AccountNotFound:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Account not found",
+        )

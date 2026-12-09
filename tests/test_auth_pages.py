@@ -29,3 +29,11 @@ def test_session_script_is_available(client):
 
     assert response.status_code == 200
     assert 'fetch("/users/me"' in response.text
+
+
+def test_amount_formatter_is_available(client):
+    response = client.get("/static/js/amount-format.js")
+
+    assert response.status_code == 200
+    assert "data-finance-amount" in response.text
+    assert "normalize(value)" in response.text

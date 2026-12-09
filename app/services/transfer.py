@@ -1,10 +1,11 @@
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.models.transfers import Transfer
 from app.models.accounts import Account
 from app.models.categories import Category
+from app.models.transactions import Transaction
 from app.schemas.transfer import TransferCreate, TransferUpdate
 from app.schemas.transaction import TransactionCreate
 from app.enums.transfer import CommissionSource
@@ -199,6 +200,12 @@ def delete_transfer(
         raise TransferNotFound
 
     try:
+        db.execute(
+            delete(Transaction).where(
+                Transaction.user_id == user_id,
+                Transaction.transfer_id == transfer_id,
+            )
+        )
         db.delete(transfer)
         db.commit()
     except SQLAlchemyError:

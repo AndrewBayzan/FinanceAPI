@@ -149,3 +149,10 @@ def test_account_update_wrong_user(authenticated_client, db, test_account):
     db.refresh(account2)
 
     assert account2.name == "Test_account"
+
+
+def test_account_delete(authenticated_client, test_account):
+    response = authenticated_client.delete(f"/accounts/{test_account.id}")
+
+    assert response.status_code == 204
+    assert authenticated_client.get(f"/accounts/{test_account.id}").status_code == 404

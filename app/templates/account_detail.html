@@ -12,11 +12,48 @@
             <h1>{{ account.name }}</h1>
             <p>Операции и история движения средств.</p>
         </div>
-        <div class="total-balance detail-balance">
-            <span>Текущий баланс</span>
-            <strong>{{ "{:,.2f}".format(balance) }} {{ account.currency }}</strong>
+        <div class="detail-actions">
+            <div class="total-balance detail-balance">
+                <span>Текущий баланс</span>
+                <strong>{{ "{:,.2f}".format(balance) }} {{ account.currency }}</strong>
+            </div>
+            <button class="button button-small button-secondary" type="button"
+                    data-edit-account
+                    data-account-id="{{ account.id }}"
+                    data-account-name="{{ account.name }}"
+                    data-account-initial-balance="{{ account.initial_balance }}">
+                Редактировать счёт
+            </button>
+            <button class="button button-small button-danger" type="button"
+                    data-delete-account
+                    data-account-id="{{ account.id }}"
+                    data-account-name="{{ account.name }}">
+                Удалить счёт
+            </button>
+            <button class="button button-small" type="button" data-open-dialog="transaction-dialog">
+                Новая транзакция <span aria-hidden="true">+</span>
+            </button>
         </div>
     </div>
+
+    <section class="account-detail-metrics" aria-label="Сводка по счёту">
+        <article class="overview-metric metric-income">
+            <span>Доходы</span>
+            <strong>+{{ "{:,.2f}".format(income) }} {{ account.currency }}</strong>
+        </article>
+        <article class="overview-metric metric-expense">
+            <span>Расходы</span>
+            <strong>−{{ "{:,.2f}".format(expense) }} {{ account.currency }}</strong>
+        </article>
+        <article class="overview-metric metric-incoming">
+            <span>Входящие переводы</span>
+            <strong>{{ "{:,.2f}".format(incoming) }} {{ account.currency }}</strong>
+        </article>
+        <article class="overview-metric metric-outgoing">
+            <span>Исходящие переводы</span>
+            <strong>{{ "{:,.2f}".format(outgoing) }} {{ account.currency }}</strong>
+        </article>
+    </section>
 
     <section class="transactions-panel" aria-labelledby="transactions-title">
         <div class="transactions-heading">
@@ -36,6 +73,7 @@
                         <th scope="col">Операция</th>
                         <th scope="col">Описание</th>
                         <th scope="col" class="amount-column">Сумма</th>
+                        <th scope="col"><span class="visually-hidden">Действия</span></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,6 +90,30 @@
                         <td class="amount-column {% if transaction.is_income %}amount-income{% else %}amount-expense{% endif %}">
                             {% if transaction.is_income %}+{% else %}−{% endif %}{{ "{:,.2f}".format(transaction.amount) }} {{ account.currency }}
                         </td>
+                        <td class="transaction-actions">
+                            <button class="transaction-edit-button" type="button"
+                                    data-edit-transaction
+                                    data-transaction-id="{{ transaction.id }}"
+                                    data-account-id="{{ account.id }}"
+                                    data-category-id="{{ transaction.category_id }}"
+                                    data-type="{{ transaction.type }}"
+                                    data-amount="{{ transaction.amount }}"
+                                    data-description="{{ transaction.description or '' }}"
+                                    data-category-name="{{ transaction.category }}"
+                                    data-is-transfer="{{ transaction.is_transfer|lower }}">
+                                Редактировать
+                            </button>
+                            {% if not transaction.is_transfer %}
+                            <button class="transaction-delete-button" type="button"
+                                    data-delete-transaction
+                                    data-transaction-id="{{ transaction.id }}"
+                                    data-account-id="{{ account.id }}">
+                                Удалить
+                            </button>
+                            {% else %}
+                            <span class="transfer-managed-label">Удаляется вместе с переводом</span>
+                            {% endif %}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -65,5 +127,12 @@
         </div>
         {% endif %}
     </section>
+
+    {% include "_transaction_dialog.html" %}
+    {% include "_account_edit_dialog.html" %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/accounts.js') }}" defer></script>
 {% endblock %}
