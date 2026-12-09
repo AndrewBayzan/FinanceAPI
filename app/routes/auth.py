@@ -56,7 +56,7 @@ def refresh(
     if refresh_token is None:
         raise HTTPException(status_code=401, detail="Refresh token missing")
     try:
-        tokens = refresh_tokens(db, refresh_token)
+        tokens = refresh_tokens(db, RefreshRequest(refresh_token=refresh_token))
     except InvalidRefreshToken:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid refresh token")
 

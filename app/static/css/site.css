@@ -100,7 +100,7 @@
 
 .form-field label {
     color: #d7d1e0;
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
 }
 
@@ -148,7 +148,7 @@
     border-radius: 9px;
     background: rgba(255, 96, 114, .08);
     color: #ffabb4;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.5;
 }
 
@@ -160,7 +160,7 @@
     margin: 20px 0 0;
     color: #9c95a9;
     text-align: center;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .auth-switch a {
@@ -172,7 +172,7 @@
     margin: 17px 0 0;
     color: #777083;
     text-align: center;
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.6;
 }
 
@@ -426,7 +426,7 @@ h1 span {
     gap: 11px;
     margin-top: 46px;
     color: #81798f;
-    font-size: 11px;
+    font-size: 13px;
     letter-spacing: .3px;
 }
 
@@ -475,7 +475,7 @@ h1 span {
 .card-overline,
 .section-kicker {
     color: #827a91;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1.4px;
 }
@@ -537,7 +537,7 @@ h1 span {
 .balance-caption,
 .account-name {
     color: #91899f;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .balance-trend {
@@ -546,7 +546,7 @@ h1 span {
     border-radius: 7px;
     background: rgba(183, 243, 107, .1);
     color: var(--green);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -594,7 +594,7 @@ h1 span {
     justify-content: space-between;
     margin-top: 9px;
     color: #736c80;
-    font-size: 8px;
+    font-size: 10px;
 }
 
 .preview-divider {
@@ -629,7 +629,7 @@ h1 span {
 }
 
 .account-row strong {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -638,7 +638,7 @@ h1 span {
     right: 27px;
     bottom: 8px;
     color: #676071;
-    font-size: 7px;
+    font-size: 9px;
     letter-spacing: 1px;
 }
 
@@ -672,13 +672,13 @@ h1 span {
 }
 
 .floating-chip strong {
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .floating-chip small {
     margin-top: 3px;
     color: #928a9f;
-    font-size: 8px;
+    font-size: 10px;
 }
 
 .features-section {
@@ -760,7 +760,7 @@ h1 span {
     min-height: 39px;
     margin-bottom: 14px;
     color: #9c95a9;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.7;
 }
 
@@ -769,7 +769,7 @@ h1 span {
     align-items: center;
     gap: 7px;
     color: #c3b4ff;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -783,7 +783,7 @@ h1 span {
     align-items: center;
     justify-content: space-between;
     color: #777083;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .dashboard-page {
@@ -804,12 +804,14 @@ h1 span {
     display: flex;
     align-items: center;
     gap: 9px;
+    flex-wrap: wrap;
 }
 
-.account-actions .button {
-    min-height: 35px;
-    padding: 0 11px;
-    font-size: 10px;
+.account-actions .button,
+.detail-actions .button {
+    min-height: 56px;
+    padding: 0 15px;
+    font-size: 12px;
 }
 
 .account-actions .button:disabled {
@@ -828,7 +830,7 @@ h1 span {
 
 .overview-metric > span {
     color: #a7a0b5;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .overview-metric strong {
@@ -903,7 +905,7 @@ h1 span {
     display: grid;
     gap: 7px;
     color: #d7d1e0;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -918,7 +920,7 @@ h1 span {
     background: #14111c;
     color: var(--text);
     font: inherit;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .action-form input:focus,
@@ -941,7 +943,7 @@ h1 span {
 .dialog-message {
     margin: 0;
     color: #ffabb4;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .page-heading,
@@ -957,12 +959,14 @@ h1 span {
     display: flex;
     align-items: center;
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .detail-actions {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
 
 .dashboard-page h1 {
@@ -994,7 +998,7 @@ h1 span {
 .total-balance span {
     margin-bottom: 7px;
     color: #9c95a9;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .total-balance strong {
@@ -1065,7 +1069,7 @@ h1 span {
 
 .account-card-label {
     color: #80788e;
-    font-size: 8px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.3px;
 }
@@ -1091,7 +1095,7 @@ h1 span {
     color: #b7a5ff;
     cursor: pointer;
     font: inherit;
-    font-size: 10px;
+    font-size: 12px;
     text-align: left;
 }
 
@@ -1112,7 +1116,7 @@ h1 span {
     color: #ff9aa7;
     cursor: pointer;
     font: inherit;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .account-delete-button {
@@ -1181,14 +1185,14 @@ h1 span {
 
 .transfer-history-item strong {
     color: var(--text);
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .transfer-history-item span,
 .transfer-history-empty,
 .transfer-managed-label {
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .transfer-history-actions {
@@ -1253,7 +1257,7 @@ h1 span {
     max-width: 390px;
     margin: 0;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1.7;
 }
 
@@ -1310,7 +1314,7 @@ h1 span {
     display: grid;
     gap: 7px;
     color: #d7d1e0;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
 }
 
@@ -1324,7 +1328,7 @@ h1 span {
     background: rgba(13, 11, 19, .45);
     color: var(--text);
     font: inherit;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .account-form input:focus {
@@ -1346,7 +1350,7 @@ h1 span {
     grid-column: 1 / -1;
     margin: 0;
     color: #ffabb4;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .back-link {
@@ -1355,7 +1359,7 @@ h1 span {
     gap: 8px;
     margin-bottom: 25px;
     color: #bdb5ca;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .back-link:hover {
@@ -1407,7 +1411,7 @@ h1 span {
 
 .transaction-count {
     color: #938b9e;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 .table-scroll {
@@ -1429,13 +1433,13 @@ h1 span {
 
 .transactions-table th {
     color: #827a91;
-    font-size: 9px;
+    font-size: 11px;
     font-weight: 600;
 }
 
 .transactions-table td {
     color: #d8d2e0;
-    font-size: 11px;
+    font-size: 13px;
 }
 
 .transactions-table tbody tr:last-child td {
@@ -1633,7 +1637,7 @@ h1 span {
     .button-small {
         min-height: 36px;
         padding: 0 11px;
-        font-size: 10px;
+        font-size: 12px;
     }
 
     .nav-actions {
@@ -1646,7 +1650,7 @@ h1 span {
     }
 
     .nav-link {
-        font-size: 11px;
+        font-size: 13px;
     }
 
     .hero {
@@ -1743,7 +1747,7 @@ h1 span {
     }
 
     .overview-metric > span {
-        font-size: 9px;
+        font-size: 11px;
     }
 
     .overview-metric strong {

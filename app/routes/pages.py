@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import or_, select
@@ -24,13 +24,28 @@ templates = Jinja2Templates(
 )
 
 
-def _page_user(request: Request, db: Session) -> User | None:
+def _page_user(
+    request: Request,
+    response: Response,
+    db: Session,
+) -> User | None:
     try:
-        return get_current_user(request.cookies.get("access_token"), db)
+        return get_current_user(
+            response=response,
+            access_token=request.cookies.get("access_token"),
+            refresh_token=request.cookies.get("refresh_token"),
+            db=db,
+        )
     except HTTPException as error:
         if error.status_code == 401:
             return None
         raise
+
+
+def _include_auth_cookies(response: Response, page_response: Response) -> Response:
+    for cookie in response.headers.getlist("set-cookie"):
+        page_response.headers.append("set-cookie", cookie)
+    return page_response
 
 
 def _transaction_categories(db: Session, user_id: int) -> list[dict[str, int | str]]:
@@ -59,8 +74,12 @@ def _transaction_categories(db: Session, user_id: int) -> list[dict[str, int | s
 
 
 @router.get("/dashboard/accounts", include_in_schema=False)
-def accounts_page(request: Request, db: Annotated[Session, Depends(get_db)]):
-    current_user = _page_user(request, db)
+def accounts_page(
+    request: Request,
+    response: Response,
+    db: Annotated[Session, Depends(get_db)],
+):
+    current_user = _page_user(request, response, db)
     if current_user is None:
         return RedirectResponse("/login", status_code=303)
 
@@ -107,7 +126,7 @@ def accounts_page(request: Request, db: Annotated[Session, Depends(get_db)]):
     ]
     transaction_categories = _transaction_categories(db, current_user.id)
 
-    return templates.TemplateResponse(
+    page_response = templates.TemplateResponse(
         request=request,
         name="accounts.html",
         context={
@@ -120,15 +139,17 @@ def accounts_page(request: Request, db: Annotated[Session, Depends(get_db)]):
             "transfers": transfer_items,
         },
     )
+    return _include_auth_cookies(response, page_response)
 
 
 @router.get("/dashboard/accounts/{account_id}", include_in_schema=False)
 def account_page(
     account_id: int,
     request: Request,
+    response: Response,
     db: Annotated[Session, Depends(get_db)],
 ):
-    current_user = _page_user(request, db)
+    current_user = _page_user(request, response, db)
     if current_user is None:
         return RedirectResponse("/login", status_code=303)
 
@@ -186,7 +207,7 @@ def account_page(
         ) in transactions
     ]
 
-    return templates.TemplateResponse(
+    page_response = templates.TemplateResponse(
         request=request,
         name="account_detail.html",
         context={
@@ -201,3 +222,4 @@ def account_page(
             "transactions": transaction_items,
         },
     )
+    return _include_auth_cookies(response, page_response)

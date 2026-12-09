@@ -49,6 +49,7 @@ def test_accounts_page_has_transaction_and_transfer_actions(
     assert 'data-transfer-form' in response.text
     assert 'data-edit-account' in response.text
     assert 'data-delete-account' in response.text
+    assert response.text.index("Перевести") < response.text.index("Общий баланс")
     assert "Доходы" not in response.text
     assert "Расходы" not in response.text
     assert "Входящие переводы" not in response.text
@@ -124,6 +125,7 @@ def test_account_page_shows_transactions(
     assert "+10,000.00 RUB" in response.text
     assert 'data-edit-transaction' in response.text
     assert 'data-edit-account' in response.text
+    assert response.text.index("Новая транзакция") < response.text.index("Текущий баланс")
     assert "Доходы" in response.text
     assert "+10,000.00 RUB" in response.text
     assert "−0.00 RUB" in response.text

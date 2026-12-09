@@ -11,10 +11,6 @@
             <p>Все счета и актуальные балансы в одном месте.</p>
         </div>
         <div class="page-heading-actions">
-            <div class="total-balance">
-                <span>Общий баланс</span>
-                <strong>{{ "{:,.2f}".format(total_balance) }} ₽</strong>
-            </div>
             {% if accounts %}
             <div class="account-actions" aria-label="Действия со счетами">
                 <button class="button button-small" type="button" data-open-dialog="transaction-dialog">
@@ -36,6 +32,10 @@
                 {% endif %}
             </div>
             {% endif %}
+            <div class="total-balance">
+                <span>Общий баланс</span>
+                <strong>{{ "{:,.2f}".format(total_balance) }} ₽</strong>
+            </div>
         </div>
     </div>
 

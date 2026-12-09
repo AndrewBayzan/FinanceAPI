@@ -7,6 +7,16 @@ def test_login_page_has_login_form(client):
     assert 'href="/register"' in response.text
 
 
+def test_navbar_does_not_show_features_or_documentation(client):
+    response = client.get("/home")
+
+    assert response.status_code == 200
+    navbar = response.text.split("</nav>", maxsplit=1)[0]
+    assert 'href="/home#features"' not in navbar
+    assert 'href="/docs"' not in navbar
+    assert 'href="/home"' in navbar
+
+
 def test_register_page_has_registration_form(client):
     response = client.get("/register")
 
