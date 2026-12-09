@@ -1,4 +1,8 @@
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
 
 from app.routes.users import router as users_router
 from app.routes.auth import router as auth_router
@@ -9,7 +13,15 @@ from app.routes.transfer import router as transfer_router
 from app.exceptions.account import AccountNotFound
 from app.handlers.exc_handler import account_not_found_handler
 
+BASE_DIR = Path(__file__).resolve().parent
+
 app = FastAPI()
+app.mount(
+    "/static",
+    StaticFiles(directory=BASE_DIR / "static"),
+    name="static",
+)
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 app.include_router(users_router)
 app.include_router(auth_router)
@@ -23,6 +35,12 @@ app.add_exception_handler(
     account_not_found_handler
 )
 
-@app.get("/home")
-def home():
-    return "Hello World"
+
+@app.get("/", include_in_schema=False)
+@app.get("/home", include_in_schema=False)
+def home(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="home.html",
+        context={},
+    )

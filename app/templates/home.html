@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}FinanceAPI — финансы под контролем{% endblock %}
+
+{% block content %}
+<section class="hero container">
+    <div class="hero-copy">
+        <div class="eyebrow">
+            <span class="status-dot" aria-hidden="true"></span>
+            Ваше финансовое пространство
+        </div>
+        <h1>Финансы — яснее.<br><span>Управление — проще.</span></h1>
+        <p class="hero-description">
+            FinanceAPI объединяет счета, операции и переводы в одном понятном пространстве.
+            Меньше рутины — больше контроля над деньгами.
+        </p>
+        <div class="hero-actions">
+            <a class="button" href="/docs">
+                Перейти к API
+                <span aria-hidden="true">↗</span>
+            </a>
+            <a class="text-link" href="#features">
+                Узнать больше
+                <span aria-hidden="true">↓</span>
+            </a>
+        </div>
+        <div class="hero-note">
+            <span class="note-line" aria-hidden="true"></span>
+            Счета · Операции · Переводы
+        </div>
+    </div>
+
+    <div class="preview-wrap" aria-label="Визуальный пример финансового дашборда">
+        <div class="preview-glow" aria-hidden="true"></div>
+        <div class="dashboard-card">
+            <div class="dashboard-top">
+                <div>
+                    <span class="card-overline">ОБЗОР СЧЕТОВ</span>
+                    <h2>Ваш баланс</h2>
+                </div>
+                <span class="more-button" aria-hidden="true">···</span>
+            </div>
+            <div class="balance-row">
+                <span class="balance-icon" aria-hidden="true">₽</span>
+                <div>
+                    <strong>248 500 <small>₽</small></strong>
+                    <span class="balance-caption">Всего на счетах</span>
+                </div>
+                <span class="balance-trend">+8,4%</span>
+            </div>
+            <div class="chart" aria-hidden="true">
+                <div class="chart-grid"></div>
+                <svg viewBox="0 0 480 126" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="#9a7bff" stop-opacity=".28"/>
+                            <stop offset="100%" stop-color="#9a7bff" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <path class="chart-area" d="M0 94 C30 86 43 90 67 72 S103 79 128 62 S163 67 188 52 S223 65 250 42 S285 56 310 36 S350 48 376 28 S421 39 445 18 S466 25 480 8 V126 H0 Z"/>
+                    <path class="chart-line" d="M0 94 C30 86 43 90 67 72 S103 79 128 62 S163 67 188 52 S223 65 250 42 S285 56 310 36 S350 48 376 28 S421 39 445 18 S466 25 480 8"/>
+                    <circle cx="445" cy="18" r="5"/>
+                </svg>
+            </div>
+            <div class="chart-labels" aria-hidden="true">
+                <span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span>
+            </div>
+            <div class="preview-divider"></div>
+            <div class="account-row">
+                <span class="account-symbol symbol-purple" aria-hidden="true">₽</span>
+                <span class="account-name">Основной счёт</span>
+                <strong>182 300 ₽</strong>
+            </div>
+            <div class="account-row">
+                <span class="account-symbol symbol-green" aria-hidden="true">₽</span>
+                <span class="account-name">Накопления</span>
+                <strong>66 200 ₽</strong>
+            </div>
+            <span class="preview-label">ВИЗУАЛЬНЫЙ ПРИМЕР</span>
+        </div>
+        <div class="floating-chip">
+            <span class="chip-icon" aria-hidden="true">↗</span>
+            <span><strong>Всё на виду</strong><small>Счета в одном месте</small></span>
+        </div>
+    </div>
+</section>
+
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">ПРОСТО И ПОНЯТНО</span>
+                <h2>Всё важное — рядом</h2>
+            </div>
+            <p>Основные финансовые инструменты собраны в одном месте, чтобы вам было проще держать курс.</p>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-card">
+                <span class="feature-icon icon-purple" aria-hidden="true">◈</span>
+                <h3>Счета</h3>
+                <p>Разделяйте финансы по счетам и следите за балансом каждого из них.</p>
+                <a href="/docs" class="feature-link">Подробнее в API <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon icon-green" aria-hidden="true">↗</span>
+                <h3>Операции</h3>
+                <p>Фиксируйте доходы и расходы, чтобы видеть движение средств.</p>
+                <a href="/docs" class="feature-link">Подробнее в API <span aria-hidden="true">↗</span></a>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon icon-purple" aria-hidden="true">⇄</span>
+                <h3>Переводы</h3>
+                <p>Перемещайте средства между счетами с понятной историей переводов.</p>
+                <a href="/docs" class="feature-link">Подробнее в API <span aria-hidden="true">↗</span></a>
+            </article>
+        </div>
+    </div>
+</section>
+{% endblock %}

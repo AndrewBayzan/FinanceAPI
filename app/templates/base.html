@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#100d19">
+    <meta name="description" content="FinanceAPI — единое пространство для счетов, операций и переводов.">
+    <title>{% block title %}FinanceAPI{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/site.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="site-header">
+            <nav class="navbar container" aria-label="Основная навигация">
+                <a class="brand" href="/home" aria-label="FinanceAPI — главная">
+                    <span class="brand-mark" aria-hidden="true">F</span>
+                    <span>Finance<span class="brand-light">API</span></span>
+                </a>
+                <div class="nav-links">
+                    <a class="nav-link is-active" href="/home">Главная</a>
+                    <a class="nav-link" href="/home#features">Возможности</a>
+                    <a class="nav-link" href="/docs">Документация</a>
+                </div>
+                <a class="button button-small" href="/docs">
+                    Открыть API
+                    <span aria-hidden="true">↗</span>
+                </a>
+            </nav>
+        </header>
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer container">
+            <a class="brand brand-footer" href="/home">
+                <span class="brand-mark" aria-hidden="true">F</span>
+                <span>Finance<span class="brand-light">API</span></span>
+            </a>
+            <span>Финансы — под контролем.</span>
+        </footer>
+    </div>
+</body>
+</html>
