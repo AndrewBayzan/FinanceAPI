@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Мои счета — FinanceAPI{% endblock %}
+
+{% block content %}
+<section class="dashboard-page container">
+    <div class="page-heading">
+        <div>
+            <span class="section-kicker">ВАШИ ФИНАНСЫ</span>
+            <h1>Мои счета</h1>
+            <p>Все счета и актуальные балансы в одном месте.</p>
+        </div>
+        <div class="total-balance">
+            <span>Общий баланс</span>
+            <strong>{{ "{:,.2f}".format(total_balance) }} ₽</strong>
+        </div>
+    </div>
+
+    {% if not accounts %}
+    <div class="accounts-empty">
+        <span class="empty-icon" aria-hidden="true">◈</span>
+        <h2>Пока нет счетов</h2>
+        <p>Создайте первый счёт, чтобы начать учитывать баланс и операции.</p>
+    </div>
+    {% else %}
+    <div class="accounts-grid">
+        {% for item in accounts %}
+        <a class="account-card" href="/dashboard/accounts/{{ item.account.id }}">
+            <div class="account-card-top">
+                <span class="account-card-icon" aria-hidden="true">₽</span>
+                <span class="account-open" aria-hidden="true">↗</span>
+            </div>
+            <span class="account-card-label">СЧЁТ</span>
+            <h2>{{ item.account.name }}</h2>
+            <strong class="account-card-balance">{{ "{:,.2f}".format(item.balance) }} {{ item.account.currency }}</strong>
+            <span class="account-card-footer">Начальный баланс: {{ "{:,.2f}".format(item.account.initial_balance) }} {{ item.account.currency }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <details class="create-account-panel" {% if not accounts %}open{% endif %}>
+        <summary>
+            <span class="create-summary-icon" aria-hidden="true">+</span>
+            <span>{% if accounts %}Создать ещё один счёт{% else %}Создать счёт{% endif %}</span>
+            <span class="summary-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <form class="account-form" data-account-form>
+            <label>
+                Название счёта
+                <input name="name" type="text" minlength="1" maxlength="30" placeholder="Например, Основной" required>
+            </label>
+            <label>
+                Начальный баланс
+                <input name="initial_balance" type="number" min="0" step="0.01" value="0.00" required>
+            </label>
+            <button class="button button-small" type="submit">Создать счёт <span aria-hidden="true">→</span></button>
+            <p class="account-form-message" role="alert" aria-live="polite"></p>
+        </form>
+    </details>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/accounts.js') }}" defer></script>
+{% endblock %}

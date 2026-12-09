@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — FinanceAPI{% endblock %}
+
+{% block content %}
+<section class="auth-main container">
+    <div class="auth-layout">
+        <div class="auth-copy">
+            <div class="eyebrow">
+                <span class="status-dot" aria-hidden="true"></span>
+                Начните с простого
+            </div>
+            <h1>Порядок в финансах<br><span>начинается здесь.</span></h1>
+            <p>Создайте аккаунт FinanceAPI — и соберите счета, операции и переводы в одном понятном пространстве.</p>
+            <div class="auth-benefits">
+                <div class="auth-benefit"><span class="benefit-check" aria-hidden="true">✓</span>Быстрый старт без лишнего</div>
+                <div class="auth-benefit"><span class="benefit-check" aria-hidden="true">✓</span>Ваши данные защищены</div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <h2>Создать аккаунт</h2>
+            <p class="auth-card-intro">Заполните данные — это займет всего минуту.</p>
+            <form class="auth-form" data-auth-form data-endpoint="/users/register">
+                <div class="form-field">
+                    <label for="register-username">Имя пользователя</label>
+                    <input id="register-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" placeholder="Например, alex" required>
+                </div>
+                <div class="form-field">
+                    <label for="register-email">Электронная почта</label>
+                    <input id="register-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+                </div>
+                <div class="form-field">
+                    <label for="register-password">Пароль</label>
+                    <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="4" placeholder="Не менее 4 символов" required>
+                </div>
+                <div class="form-field">
+                    <label for="register-password-confirm">Повторите пароль</label>
+                    <input id="register-password-confirm" name="password_confirm" type="password" autocomplete="new-password" placeholder="Введите пароль еще раз" required>
+                </div>
+                <p class="auth-message" role="alert" aria-live="polite"></p>
+                <button class="button" type="submit">Создать аккаунт <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">Уже есть аккаунт? <a href="/login">Войти</a></p>
+            <p class="auth-legal">Создавая аккаунт, вы соглашаетесь использовать FinanceAPI ответственно.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/auth.js') }}" defer></script>
+{% endblock %}

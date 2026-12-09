@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ account.name }} — FinanceAPI{% endblock %}
+
+{% block content %}
+<section class="dashboard-page container">
+    <a class="back-link" href="/dashboard/accounts"><span aria-hidden="true">←</span> Все счета</a>
+
+    <div class="account-detail-heading">
+        <div>
+            <span class="section-kicker">СЧЁТ</span>
+            <h1>{{ account.name }}</h1>
+            <p>Операции и история движения средств.</p>
+        </div>
+        <div class="total-balance detail-balance">
+            <span>Текущий баланс</span>
+            <strong>{{ "{:,.2f}".format(balance) }} {{ account.currency }}</strong>
+        </div>
+    </div>
+
+    <section class="transactions-panel" aria-labelledby="transactions-title">
+        <div class="transactions-heading">
+            <div>
+                <span class="section-kicker">ИСТОРИЯ СЧЁТА</span>
+                <h2 id="transactions-title">Транзакции</h2>
+            </div>
+            <span class="transaction-count">{{ transactions|length }} операций</span>
+        </div>
+
+        {% if transactions %}
+        <div class="table-scroll">
+            <table class="transactions-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Операция</th>
+                        <th scope="col">Описание</th>
+                        <th scope="col" class="amount-column">Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td class="transaction-date">{{ transaction.date.strftime("%d.%m.%Y") }}</td>
+                        <td>
+                            <span class="transaction-category">
+                                <span class="transaction-dot {% if transaction.is_income %}dot-income{% else %}dot-expense{% endif %}" aria-hidden="true"></span>
+                                {{ transaction.category }}
+                            </span>
+                        </td>
+                        <td class="transaction-description">{{ transaction.description or "—" }}</td>
+                        <td class="amount-column {% if transaction.is_income %}amount-income{% else %}amount-expense{% endif %}">
+                            {% if transaction.is_income %}+{% else %}−{% endif %}{{ "{:,.2f}".format(transaction.amount) }} {{ account.currency }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="transactions-empty">
+            <span class="empty-icon" aria-hidden="true">↗</span>
+            <h3>Операций пока нет</h3>
+            <p>Когда по этому счёту появятся транзакции, они будут отображаться здесь.</p>
+        </div>
+        {% endif %}
+    </section>
+</section>
+{% endblock %}

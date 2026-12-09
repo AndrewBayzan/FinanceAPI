@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Вход — FinanceAPI{% endblock %}
+
+{% block content %}
+<section class="auth-main container">
+    <div class="auth-layout">
+        <div class="auth-copy">
+            <div class="eyebrow">
+                <span class="status-dot" aria-hidden="true"></span>
+                Рады видеть вас снова
+            </div>
+            <h1>Ваши финансы.<br><span>Ваш контроль.</span></h1>
+            <p>Войдите в FinanceAPI, чтобы продолжить управлять счетами, операциями и переводами в одном месте.</p>
+            <div class="auth-benefits">
+                <div class="auth-benefit"><span class="benefit-check" aria-hidden="true">✓</span>Все счета в одном месте</div>
+                <div class="auth-benefit"><span class="benefit-check" aria-hidden="true">✓</span>История операций под рукой</div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <h2>С возвращением</h2>
+            <p class="auth-card-intro">Введите данные аккаунта для входа.</p>
+            <form class="auth-form" data-auth-form data-endpoint="/auth/login">
+                <div class="form-field">
+                    <label for="login-email">Электронная почта</label>
+                    <input id="login-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+                </div>
+                <div class="form-field">
+                    <label for="login-password">Пароль</label>
+                    <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Ваш пароль" required>
+                </div>
+                <p class="auth-message" role="alert" aria-live="polite"></p>
+                <button class="button" type="submit">Войти в аккаунт <span aria-hidden="true">→</span></button>
+            </form>
+            <p class="auth-switch">Еще нет аккаунта? <a href="/register">Создать аккаунт</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', path='/js/auth.js') }}" defer></script>
+{% endblock %}

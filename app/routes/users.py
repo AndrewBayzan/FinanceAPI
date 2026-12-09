@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status, HTTPException
+from fastapi import APIRouter, Depends, Response, status, HTTPException
 from sqlalchemy.orm import Session
 
 from app.dependencies.database import get_db
@@ -18,6 +18,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
              )
 def register(
     user_data: UserCreate,
+    response: Response,
     db: Session = Depends(get_db)
 ):
     try:
@@ -35,9 +36,22 @@ def register(
             detail="Email already registered"
         )
 
-    return {"user": user,
-             **tokens
-            }
+    response.set_cookie(
+        key="access_token",
+        value=tokens["access_token"],
+        httponly=True,
+        samesite="lax",
+        max_age=900
+    )
+    response.set_cookie(
+        key="refresh_token",
+        value=tokens["refresh_token"],
+        httponly=True,
+        samesite="lax",
+        max_age=604_800
+    )
+
+    return {"user": user}
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_user)):

@@ -9,6 +9,7 @@ from app.routes.auth import router as auth_router
 from app.routes.account import router as account_router
 from app.routes.transaction import router as transaction_router
 from app.routes.transfer import router as transfer_router
+from app.routes.pages import router as pages_router
 
 from app.exceptions.account import AccountNotFound
 from app.handlers.exc_handler import account_not_found_handler
@@ -28,6 +29,7 @@ app.include_router(auth_router)
 app.include_router(account_router)
 app.include_router(transaction_router)
 app.include_router(transfer_router)
+app.include_router(pages_router)
 
 
 app.add_exception_handler(
@@ -42,5 +44,23 @@ def home(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="home.html",
+        context={},
+    )
+
+
+@app.get("/login", include_in_schema=False)
+def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={},
+    )
+
+
+@app.get("/register", include_in_schema=False)
+def register_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="register.html",
         context={},
     )

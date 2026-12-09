@@ -21,10 +21,15 @@
                     <a class="nav-link" href="/home#features">Возможности</a>
                     <a class="nav-link" href="/docs">Документация</a>
                 </div>
-                <a class="button button-small" href="/docs">
-                    Открыть API
-                    <span aria-hidden="true">↗</span>
-                </a>
+                <div class="nav-actions" data-auth-guest>
+                    <a class="nav-link" href="/login">Войти</a>
+                    <a class="button button-small" href="/register">Создать аккаунт</a>
+                </div>
+                <div class="nav-actions authenticated-actions" data-authenticated hidden>
+                    <a class="nav-link" href="/dashboard/accounts">Мои счета</a>
+                    <span class="nav-greeting" data-user-name></span>
+                    <button class="button button-small button-secondary" type="button" data-logout>Выйти</button>
+                </div>
             </nav>
         </header>
 
@@ -40,5 +45,7 @@
             <span>Финансы — под контролем.</span>
         </footer>
     </div>
+    <script src="{{ url_for('static', path='/js/session.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
 </body>
 </html>
