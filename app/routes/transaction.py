@@ -19,6 +19,7 @@ from app.services.transactions import (
 from app.exceptions.transaction import (
     TransactionNotFound,
     TransferTransactionCategoryImmutable,
+    TransferTransactionCannotBeUpdated,
     TransferTransactionCannotBeDeleted,
 )
 
@@ -92,6 +93,11 @@ def transaction_update(
         raise HTTPException(
             status_code=400,
             detail="Transfer transaction category cannot be changed"
+        )
+    except TransferTransactionCannotBeUpdated:
+        raise HTTPException(
+            status_code=400,
+            detail="Update the transfer instead of an individual transfer transaction"
         )
 
 @router.delete(

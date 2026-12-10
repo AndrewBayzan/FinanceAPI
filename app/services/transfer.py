@@ -13,6 +13,7 @@ from app.enums.transaction import TransactionType
 from app.exceptions.transfer import TransferNotFound, SourceAccountNotFound, DestinationAccountNotFound, InvalidCommissionError, InvalidTransferError
 from app.exceptions.account import AccountNotFound
 from app.exceptions.category import CommissionCategoryNotFound, CategoryNotFound
+from app.services.accounts import get_account_balances
 from app.services.transactions import create_transaction
 
 def create_transfer(
@@ -38,6 +39,33 @@ def create_transfer(
 
     if userdata.commission == 0 and userdata.commission_source is not None:
         raise InvalidCommissionError
+
+    balances = {
+        account_balance["id"]: account_balance["balance"]
+        for account_balance in get_account_balances(db, user_id)
+    }
+    source_balance = balances.get(source_account.id)
+    destination_balance = balances.get(destination_account.id)
+    if source_balance is None:
+        raise SourceAccountNotFound
+    if destination_balance is None:
+        raise DestinationAccountNotFound
+
+    source_commission = (
+        userdata.commission
+        if userdata.commission_source == CommissionSource.SOURCE
+        else 0
+    )
+    destination_commission = (
+        userdata.commission
+        if userdata.commission_source == CommissionSource.DESTINATION
+        else 0
+    )
+    if (
+        source_balance - userdata.transfer_amount - source_commission < 0
+        or destination_balance + userdata.transfer_amount - destination_commission < 0
+    ):
+        raise InvalidTransferError
 
     
     transfer = Transfer(
@@ -122,68 +150,175 @@ def get_transfer(
     return transfer
 
 def update_transfer(
-        db: Session,
-        user_id: int,
-        transfer_id: int,
-        userdata: TransferUpdate      
+    db: Session,
+    user_id: int,
+    transfer_id: int,
+    userdata: TransferUpdate
 ):
-    transfer = db.scalars(select(Transfer).where(Transfer.user_id == user_id, Transfer.id == transfer_id)).one_or_none()
+    transfer = db.scalars(
+        select(Transfer).where(
+            Transfer.user_id == user_id,
+            Transfer.id == transfer_id
+        )
+    ).one_or_none()
 
     if not transfer:
         raise TransferNotFound
 
-
     update_data = userdata.model_dump(exclude_unset=True)
-
-    new_commission = update_data.get("commission", transfer.commission)
-    new_commission_source = update_data.get("commission_source", transfer.commission_source)
-
-    if new_commission > 0 and new_commission_source is None:
-        raise InvalidCommissionError
-
-    if new_commission == 0 and new_commission_source is not None:
-        raise InvalidCommissionError
-
-    new_source_account_id = update_data.get(
-        "source_account_id",
-        transfer.source_account_id
-    )
-
-    new_destination_account_id = update_data.get(
-        "destination_account_id",
-        transfer.destination_account_id
-    )
-
-    if new_source_account_id == new_destination_account_id:
+    if (
+        update_data.get("transfer_amount", transfer.transfer_amount) is None
+        or update_data.get("commission", transfer.commission) is None
+    ):
         raise InvalidTransferError
 
-    source_account = db.scalars(
-        select(Account).where(
-            Account.id == new_source_account_id,
-            Account.user_id == user_id
+    transactions = db.scalars(
+        select(Transaction).where(
+            Transaction.user_id == user_id,
+            Transaction.transfer_id == transfer.id
         )
-    ).one_or_none()
+    ).all()
 
-    destination_account = db.scalars(
-        select(Account).where(
-            Account.id == new_destination_account_id,
-            Account.user_id == user_id
-        )
-    ).one_or_none()
+    commission_transaction = next(
+        (t for t in transactions if t.description == "Transfer commission"),
+        None
+    )
+    transfer_transactions = [
+        t for t in transactions if t is not commission_transaction
+    ]
+    outgoing_transaction = next(
+        (t for t in transfer_transactions
+         if t.account_id == transfer.source_account_id),
+        None
+    )
 
-    if not source_account:
+    incoming_transaction = next(
+        (t for t in transfer_transactions
+         if t.account_id == transfer.destination_account_id),
+        None
+    )
+
+    if not outgoing_transaction or not incoming_transaction:
+        raise InvalidTransferError
+
+    new_transfer_amount = update_data.get(
+        "transfer_amount",
+        transfer.transfer_amount
+    )
+    new_commission = update_data.get("commission", transfer.commission)
+    new_commission_source = update_data.get(
+        "commission_source",
+        transfer.commission_source
+    )
+    if (
+        (new_commission > 0 and new_commission_source is None)
+        or (new_commission == 0 and new_commission_source is not None)
+    ):
+        raise InvalidCommissionError
+
+    new_outgoing_amount = new_transfer_amount
+    new_source_commission = (
+        new_commission
+        if new_commission_source == CommissionSource.SOURCE
+        else 0
+    )
+    new_destination_commission = (
+        new_commission
+        if new_commission_source == CommissionSource.DESTINATION
+        else 0
+    )
+
+    balances = {
+        account_balance["id"]: account_balance["balance"]
+        for account_balance in get_account_balances(db, user_id)
+    }
+    source_balance = balances.get(transfer.source_account_id)
+    if source_balance is None:
         raise SourceAccountNotFound
 
-    if not destination_account:
+    destination_balance = balances.get(transfer.destination_account_id)
+    if destination_balance is None:
         raise DestinationAccountNotFound
 
-    for key, value in update_data.items():
-        setattr(transfer, key, value)
+    old_source_commission = (
+        commission_transaction.amount
+        if commission_transaction
+        and transfer.commission_source == CommissionSource.SOURCE
+        else 0
+    )
+    old_destination_commission = (
+        commission_transaction.amount
+        if commission_transaction
+        and transfer.commission_source == CommissionSource.DESTINATION
+        else 0
+    )
+    if (
+        source_balance
+        + outgoing_transaction.amount
+        + old_source_commission
+        - new_outgoing_amount
+        - new_source_commission < 0
+        or destination_balance
+        - incoming_transaction.amount
+        + old_destination_commission
+        + new_transfer_amount
+        - new_destination_commission < 0
+    ):
+        raise InvalidTransferError
+
+    commission_category = None
+    if new_commission and commission_transaction is None:
+        commission_category = db.scalars(
+            select(Category).where(
+                Category.user_id.is_(None),
+                Category.name == "Commission",
+                Category.type == TransactionType.EXPENSE
+            )
+        ).one_or_none()
+        if not commission_category:
+            raise CommissionCategoryNotFound
 
     try:
+        for key, value in update_data.items():
+            setattr(transfer, key, value)
+
+        outgoing_transaction.amount = new_outgoing_amount
+        incoming_transaction.amount = transfer.transfer_amount
+
+        if new_commission:
+            if commission_transaction is None:
+                if commission_category is None:
+                    raise CommissionCategoryNotFound
+                commission_transaction = create_transaction(
+                    db,
+                    user_id,
+                    (
+                        transfer.source_account_id
+                        if new_commission_source == CommissionSource.SOURCE
+                        else transfer.destination_account_id
+                    ),
+                    TransactionCreate(
+                        type=TransactionType.EXPENSE,
+                        category_id=commission_category.id,
+                        amount=new_commission,
+                        description="Transfer commission"
+                    ),
+                    transfer_id=transfer.id
+                )
+            else:
+                commission_transaction.account_id = (
+                    transfer.source_account_id
+                    if new_commission_source == CommissionSource.SOURCE
+                    else transfer.destination_account_id
+                )
+                commission_transaction.amount = new_commission
+        elif commission_transaction:
+            db.delete(commission_transaction)
+
         db.commit()
         db.refresh(transfer)
-    except SQLAlchemyError:
+
+    except Exception:
         db.rollback()
         raise
 

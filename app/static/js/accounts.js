@@ -39,6 +39,15 @@ async function submitJsonForm(form, url, payload, method = "POST") {
                 if (error.detail === "Transfer transaction category cannot be changed") {
                     throw new Error("Категорию перевода нельзя изменить.");
                 }
+                if (error.detail === "Update the transfer instead of an individual transfer transaction") {
+                    throw new Error("Измените перевод через историю переводов.");
+                }
+                if (error.detail === "Invalid transfer") {
+                    throw new Error("Перевод приведёт к отрицательному балансу одного из счетов.");
+                }
+                if (error.detail === "Invalid commission") {
+                    throw new Error("Укажите счёт списания комиссии или установите комиссию в ноль.");
+                }
                 throw new Error(typeof error.detail === "string"
                     ? error.detail
                     : "Проверьте выбранные счета и параметры операции.");
@@ -267,7 +276,9 @@ if (transferForm) {
     const commissionSource = transferForm.querySelector("[data-commission-source]");
 
     function updateCommissionSourceRequirement() {
-        const commission = Number(commissionInput.value || 0);
+        const commission = Number(
+            window.FinanceAmount.normalize(commissionInput.value || "0"),
+        );
         commissionSource.required = commission > 0;
         if (commission === 0) {
             commissionSource.value = "";
@@ -283,7 +294,9 @@ if (transferForm) {
         const payload = Object.fromEntries(formData.entries());
         payload.source_account_id = Number(payload.source_account_id);
         payload.destination_account_id = Number(payload.destination_account_id);
-        payload.commission_source = Number(payload.commission) > 0
+        payload.commission_source = Number(
+            window.FinanceAmount.normalize(payload.commission),
+        ) > 0
             ? payload.commission_source
             : null;
 
@@ -294,6 +307,65 @@ if (transferForm) {
         }
 
         submitJsonForm(transferForm, "/transfers/", payload);
+    });
+}
+
+const transferEditForm = document.querySelector("[data-transfer-edit-form]");
+if (transferEditForm) {
+    const transferEditDialog = transferEditForm.closest("dialog");
+    const commissionInput = transferEditForm.querySelector("[data-commission]");
+    const commissionSource = transferEditForm.querySelector("[data-commission-source]");
+
+    function updateEditCommissionSourceRequirement() {
+        const commission = Number(
+            window.FinanceAmount.normalize(commissionInput.value || "0"),
+        );
+        commissionSource.required = commission > 0;
+        if (commission === 0) {
+            commissionSource.value = "";
+        }
+    }
+
+    commissionInput.addEventListener("input", updateEditCommissionSourceRequirement);
+    transferEditDialog.addEventListener("close", () => {
+        delete transferEditForm.dataset.transferId;
+        transferEditForm.reset();
+        transferEditForm.querySelector(".dialog-message").textContent = "";
+        transferEditForm.querySelectorAll("[data-finance-amount]").forEach((input) => {
+            input.setCustomValidity("");
+        });
+        updateEditCommissionSourceRequirement();
+    });
+
+    document.querySelectorAll("[data-edit-transfer]").forEach((button) => {
+        button.addEventListener("click", () => {
+            transferEditForm.dataset.transferId = button.dataset.transferId;
+            transferEditForm.elements.namedItem("transfer_amount").value =
+                window.FinanceAmount.format(button.dataset.transferAmount);
+            commissionInput.value = window.FinanceAmount.format(
+                button.dataset.transferCommission,
+            );
+            commissionSource.value = button.dataset.transferCommissionSource;
+            transferEditForm.querySelector(".dialog-message").textContent = "";
+            updateEditCommissionSourceRequirement();
+            transferEditDialog.showModal();
+        });
+    });
+
+    transferEditForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const payload = Object.fromEntries(new FormData(transferEditForm).entries());
+        payload.commission_source = Number(
+            window.FinanceAmount.normalize(payload.commission),
+        ) > 0
+            ? payload.commission_source
+            : null;
+        submitJsonForm(
+            transferEditForm,
+            `/transfers/${encodeURIComponent(transferEditForm.dataset.transferId)}`,
+            payload,
+            "PATCH",
+        );
     });
 }
 

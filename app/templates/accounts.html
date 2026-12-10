@@ -118,6 +118,14 @@
                 </div>
                 <div class="transfer-history-actions">
                     <strong>{{ "{:,.2f}".format(item.transfer.transfer_amount) }} {{ item.source_currency }}</strong>
+                    <button class="transaction-edit-button" type="button"
+                            data-edit-transfer
+                            data-transfer-id="{{ item.transfer.id }}"
+                            data-transfer-amount="{{ item.transfer.transfer_amount }}"
+                            data-transfer-commission="{{ item.transfer.commission }}"
+                            data-transfer-commission-source="{{ item.transfer.commission_source.value if item.transfer.commission_source else '' }}">
+                        Редактировать перевод
+                    </button>
                     <button class="danger-action-button" type="button"
                             data-delete-transfer
                             data-transfer-id="{{ item.transfer.id }}"
@@ -132,6 +140,36 @@
         {% else %}
         <p class="transfer-history-empty">Переводов пока нет.</p>
         {% endif %}
+    </dialog>
+
+    <dialog class="action-dialog" id="transfer-edit-dialog" aria-labelledby="transfer-edit-dialog-title">
+        <div class="dialog-heading">
+            <div>
+                <span class="section-kicker">ИЗМЕНЕНИЕ ПЕРЕВОДА</span>
+                <h2 id="transfer-edit-dialog-title">Редактировать перевод</h2>
+            </div>
+            <button class="dialog-close" type="button" data-close-dialog aria-label="Закрыть">×</button>
+        </div>
+        <form class="action-form" data-transfer-edit-form>
+            <label>
+                Сумма перевода
+                <input name="transfer_amount" type="text" inputmode="decimal" data-finance-amount data-min-value="0.01" required>
+            </label>
+            <label>
+                Комиссия
+                <input name="commission" type="text" inputmode="decimal" data-finance-amount data-min-value="0" data-commission>
+            </label>
+            <label>
+                Счёт для списания комиссии
+                <select name="commission_source" data-commission-source>
+                    <option value="">Без комиссии</option>
+                    <option value="source">Счёт отправления</option>
+                    <option value="destination">Счёт получения</option>
+                </select>
+            </label>
+            <p class="dialog-message" role="alert" aria-live="polite"></p>
+            <button class="button" type="submit">Сохранить изменения <span aria-hidden="true">→</span></button>
+        </form>
     </dialog>
     {% endif %}
 

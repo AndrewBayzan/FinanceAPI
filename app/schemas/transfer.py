@@ -11,8 +11,6 @@ class TransferCreate(BaseModel):
     commission_source: CommissionSource | None = None
 
 class TransferUpdate(BaseModel):
-    source_account_id: int | None = None
-    destination_account_id: int | None = None
     transfer_amount: Decimal | None = Field(default=None, gt=0)
     commission: Decimal | None = Field(default=None, ge=0)
     commission_source: CommissionSource | None = None

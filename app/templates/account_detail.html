@@ -91,6 +91,7 @@
                             {% if transaction.is_income %}+{% else %}−{% endif %}{{ "{:,.2f}".format(transaction.amount) }} {{ account.currency }}
                         </td>
                         <td class="transaction-actions">
+                            {% if not transaction.is_transfer %}
                             <button class="transaction-edit-button" type="button"
                                     data-edit-transaction
                                     data-transaction-id="{{ transaction.id }}"
@@ -103,7 +104,6 @@
                                     data-is-transfer="{{ transaction.is_transfer|lower }}">
                                 Редактировать
                             </button>
-                            {% if not transaction.is_transfer %}
                             <button class="transaction-delete-button" type="button"
                                     data-delete-transaction
                                     data-transaction-id="{{ transaction.id }}"
@@ -111,6 +111,7 @@
                                 Удалить
                             </button>
                             {% else %}
+                            <a class="transaction-edit-button" href="/dashboard/accounts">Редактировать перевод</a>
                             <span class="transfer-managed-label">Удаляется вместе с переводом</span>
                             {% endif %}
                         </td>

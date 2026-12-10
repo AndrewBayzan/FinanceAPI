@@ -10,5 +10,8 @@ class CategoryNotFound(Exception):
 class TransferTransactionCategoryImmutable(Exception):
     pass
 
+class TransferTransactionCannotBeUpdated(Exception):
+    pass
+
 class TransferTransactionCannotBeDeleted(Exception):
     pass

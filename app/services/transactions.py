@@ -8,6 +8,7 @@ from app.schemas.transaction import TransactionCreate, TransactionUpdate
 from app.exceptions.transaction import (
     TransactionNotFound,
     TransferTransactionCategoryImmutable,
+    TransferTransactionCannotBeUpdated,
     TransferTransactionCannotBeDeleted,
 )
 from app.exceptions.account import AccountNotFound
@@ -78,6 +79,9 @@ def update_transaction(db: Session, user_id: int, account_id: int, transaction_i
         and update_data.get("category_id", transaction.category_id) != transaction.category_id
     ):
         raise TransferTransactionCategoryImmutable
+
+    if _is_transfer_transaction(transaction):
+        raise TransferTransactionCannotBeUpdated
 
     for key, value in update_data.items():
         setattr(transaction, key, value)
